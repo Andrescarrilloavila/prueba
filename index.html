@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloudy — Equipo de IA bajo demanda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060606;
+      --text: #f2f2f2;
+      --muted: #9b9b9b;
+      --red: #ff3b1f;
+      --red-deep: #c21a07;
+      --glass: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+    .red { color: var(--red); }
+
+    /* ---------- Glass ---------- */
+    .glass {
+      background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 999px; font-size: .92rem; font-weight: 500;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,.06);
+      transition: transform .2s, box-shadow .2s, background .2s; cursor: pointer; color: var(--text);
+    }
+    .btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.1); }
+    .btn-red {
+      background: linear-gradient(180deg, #ff5a3c, var(--red-deep));
+      border-color: rgba(255,120,90,.5);
+      box-shadow: 0 8px 30px rgba(255,59,31,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    }
+    .btn-red:hover { background: linear-gradient(180deg, #ff6a4f, #d42008); box-shadow: 0 10px 40px rgba(255,59,31,.5); }
+
+    /* ---------- Nav ---------- */
+    header { position: relative; z-index: 10; padding: 22px 0; }
+    nav { display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.15rem; }
+    .logo-mark {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #fff 0 18%, var(--red) 19% 100%);
+      box-shadow: 0 0 18px rgba(255,59,31,.6);
+    }
+    .pill-nav { display: flex; gap: 4px; padding: 5px; border-radius: 999px; }
+    .pill-nav a { padding: 8px 18px; border-radius: 999px; font-size: .9rem; color: #d6d6d6; transition: background .2s; }
+    .pill-nav a:hover { background: rgba(255,255,255,.08); }
+    .pill-nav a.active { background: linear-gradient(180deg, #ff5a3c, var(--red-deep)); color: #fff; box-shadow: 0 4px 18px rgba(255,59,31,.45); }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; min-height: 860px; padding-top: 40px; }
+    .hero-glow {
+      position: absolute; inset: -200px 0 0 0; pointer-events: none;
+      background:
+        radial-gradient(600px 500px at 52% 28%, rgba(255,50,20,.28), transparent 70%),
+        radial-gradient(900px 700px at 50% 40%, rgba(120,10,0,.35), transparent 75%);
+    }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .9fr 300px; gap: 24px; align-items: start; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+      border-radius: 999px; font-size: .78rem; color: #ddd; margin-bottom: 28px;
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+    h1 {
+      font-size: clamp(3rem, 6.4vw, 5.6rem); font-weight: 400; line-height: .98;
+      letter-spacing: -0.04em; position: relative;
+    }
+    h1 .tag {
+      position: absolute; top: .4em; left: 5.4em; font-size: .8rem; letter-spacing: 0;
+      line-height: 1.2; color: #cfcfcf; width: 90px;
+    }
+    .hero-sub { color: #bdbdbd; max-width: 430px; margin: 26px 0 30px; font-size: 1rem; }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; max-width: 620px; }
+    .stat { padding: 16px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; }
+    .stat small { font-size: .74rem; color: #cfcfcf; }
+    .stat .num { font-size: 2rem; font-weight: 300; letter-spacing: -0.03em; display: flex; align-items: center; gap: 10px; }
+    .stat .num span { font-size: .62rem; color: var(--muted); letter-spacing: 0; line-height: 1.2; max-width: 80px; }
+    .avatars { display: flex; }
+    .avatars i {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid #111; margin-left: -6px;
+      background: linear-gradient(135deg, #ddd, #777);
+    }
+    .avatars i:nth-child(2) { background: linear-gradient(135deg, #f0b8a0, #9a4a2e); }
+    .avatars i:nth-child(3) { background: linear-gradient(135deg, #bbb, #444); }
+
+    /* Jellyfish */
+    .jelly-zone { position: absolute; left: 50%; top: -40px; transform: translateX(-42%); width: 620px; height: 900px; pointer-events: none; }
+    .jelly { width: 100%; height: 100%; animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 30px rgba(255,50,20,.55)); }
+    .tentacles path { animation: sway 5s ease-in-out infinite; transform-origin: 50% 0; transform-box: fill-box; }
+    .tentacles path:nth-child(2n) { animation-duration: 6.5s; animation-delay: -1s; }
+    .tentacles path:nth-child(3n) { animation-duration: 4.5s; animation-delay: -2s; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
+    @keyframes sway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+    .bell { animation: pulse 3.5s ease-in-out infinite; transform-origin: 50% 60%; transform-box: fill-box; }
+    @keyframes pulse { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.04,.95); } }
+
+    .socials { position: absolute; left: calc(50% + 40px); top: 400px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .socials a { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; font-size: .85rem; }
+    .socials small { font-size: .55rem; color: var(--muted); text-align: center; letter-spacing: .05em; line-height: 1.2; }
+
+    .side { display: flex; flex-direction: column; gap: 14px; margin-top: 110px; }
+    .side-top { text-align: right; font-size: .62rem; letter-spacing: .08em; line-height: 1.7; position: absolute; right: 0; top: 0; }
+    .side-top span { display: block; }
+    .proj { padding: 16px; }
+    .proj-head { display: flex; justify-content: space-between; font-size: .72rem; color: #cfcfcf; }
+    .mini-jelly { height: 120px; display: grid; place-items: center; margin: 6px 0; }
+    .big { font-size: 2.6rem; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+    .proj p, .partners p { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+    .partners { padding: 18px; }
+    .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; margin: 18px 0; font-size: .7rem; color: #aaa; }
+    .logos span { display: flex; align-items: center; gap: 5px; }
+    .logos span::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: #666; }
+    .partners .btn { width: 100%; justify-content: center; padding: 10px; font-size: .82rem; }
+
+    .about-pill { position: absolute; left: 0; bottom: 280px; font-size: .78rem; padding: 7px 14px; border-radius: 999px; display: flex; gap: 8px; align-items: center; }
+    .about-pill::before { content: "+"; color: var(--red); }
+
+    .statement {
+      position: absolute; right: 0; bottom: 110px; max-width: 640px;
+      font-size: clamp(1.6rem, 2.8vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 400;
+    }
+
+    /* ---------- Bottom grid ---------- */
+    .bottom { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; padding: 40px 0 100px; }
+    .studio { padding: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .avail { font-size: .75rem; color: #ccc; display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; }
+    .studio h3 { font-size: 1.7rem; font-weight: 400; margin: 18px 0 18px; letter-spacing: -0.02em; }
+    .studio-img {
+      margin-top: 26px; width: 100%; aspect-ratio: 16/9; border-radius: 14px; position: relative; overflow: hidden;
+      background:
+        radial-gradient(200px 160px at 30% 55%, rgba(255,140,110,.55), transparent 70%),
+        radial-gradient(160px 220px at 72% 60%, rgba(255,90,60,.6), transparent 70%),
+        linear-gradient(135deg, #8a1606, #ff3b1f 55%, #a51a08);
+      filter: saturate(1.1);
+    }
+    .studio-img::after {
+      content: "Espacio para foto del equipo"; position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: .8rem; color: rgba(255,255,255,.75); letter-spacing: .05em;
+    }
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+    .trust { padding: 26px; background: #0b0b0b; border: 1px solid var(--glass-border); border-radius: var(--radius); flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .trust p { font-size: .9rem; color: #cfcfcf; max-width: 340px; }
+    .trust-row { display: flex; align-items: end; justify-content: space-between; margin-top: 24px; }
+    .stars { display: flex; gap: 4px; }
+    .stars i { width: 20px; height: 20px; background: #eee; display: grid; place-items: center; font-style: normal; color: #000; font-size: .7rem; }
+    .huge { font-size: clamp(4rem, 8vw, 6.5rem); font-weight: 300; letter-spacing: -0.05em; line-height: .9; }
+    .testi { padding: 22px; display: flex; gap: 22px; align-items: center; background: #0b0b0b; border: 1px solid var(--glass-border); border-radius: var(--radius); }
+    .portrait {
+      width: 130px; height: 150px; border-radius: 12px; flex-shrink: 0;
+      background:
+        radial-gradient(28px 32px at 50% 36%, #e9c2a6 95%, transparent 100%),
+        radial-gradient(60px 50px at 50% 100%, #c62a14 95%, transparent 100%),
+        linear-gradient(#f4f4f4, #dcdcdc);
+    }
+    .quote-mark { font-size: 2rem; line-height: 1; color: #fff; }
+    .testi blockquote { font-size: 1rem; color: #e5e5e5; margin: 6px 0 14px; }
+    .testi cite { font-style: normal; font-size: .78rem; color: var(--muted); }
+    .testi cite b { color: #fff; font-weight: 500; }
+
+    footer { border-top: 1px solid #1a1a1a; padding: 28px 0; font-size: .8rem; color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; }
+
+    /* ---------- Reveal ---------- */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .hero { min-height: auto; padding-bottom: 60px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .jelly-zone { opacity: .45; left: 60%; }
+      .socials, .side-top, .about-pill { display: none; }
+      .side { margin-top: 20px; flex-direction: row; }
+      .side > * { flex: 1; }
+      .statement { position: relative; bottom: auto; margin-top: 60px; }
+      .bottom { grid-template-columns: 1fr; }
+      .pill-nav { display: none; }
+    }
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+      .side { flex-direction: column; }
+      h1 .tag { display: none; }
+      .testi { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a href="#" class="logo"><span class="logo-mark"></span>Cloudy</a>
+        <div class="pill-nav glass">
+          <a href="#" class="active">Inicio</a>
+          <a href="#">Servicios</a>
+          <a href="#">Proyectos</a>
+          <a href="#">Nosotros</a>
+          <a href="#contacto">Contacto</a>
+        </div>
+        <a href="#" class="btn btn-red">Menú <span>✕</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="wrap" style="position:relative; height:100%;">
+
+        <!-- Jellyfish -->
+        <div class="jelly-zone">
+          <svg class="jelly" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bellG" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffb3a0" stop-opacity=".95" />
+                <stop offset="35%" stop-color="#ff3b1f" stop-opacity=".85" />
+                <stop offset="80%" stop-color="#a01204" stop-opacity=".55" />
+                <stop offset="100%" stop-color="#4a0800" stop-opacity=".2" />
+              </radialGradient>
+              <linearGradient id="tentG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff5a3c" stop-opacity=".95" />
+                <stop offset="100%" stop-color="#ff3b1f" stop-opacity="0" />
+              </linearGradient>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <g class="tentacles" fill="none" stroke="url(#tentG)" stroke-linecap="round" filter="url(#glow)">
+              <path d="M150 170 C 140 260, 175 330, 150 420 S 160 540, 140 600" stroke-width="2" />
+              <path d="M170 175 C 180 270, 150 350, 175 440 S 150 560, 170 600" stroke-width="1.5" />
+              <path d="M190 178 C 200 280, 180 360, 205 470 S 190 560, 200 600" stroke-width="3" />
+              <path d="M210 178 C 220 260, 240 340, 215 430 S 230 540, 220 600" stroke-width="2.2" />
+              <path d="M230 175 C 245 260, 225 360, 250 450 S 240 560, 255 600" stroke-width="1.5" />
+              <path d="M250 170 C 270 250, 260 330, 285 400 S 280 520, 300 590" stroke-width="1.8" />
+              <path d="M130 165 C 110 240, 130 320, 105 400 S 110 500, 90 580" stroke-width="1.4" />
+              <path d="M180 180 C 170 240, 200 300, 185 350 S 205 420, 195 470" stroke-width="5" stroke-opacity=".7" />
+              <path d="M215 180 C 230 240, 205 300, 225 360 S 210 430, 220 490" stroke-width="4" stroke-opacity=".7" />
+            </g>
+            <g class="bell">
+              <path d="M85 175 C 80 70, 160 20, 215 25 C 290 30, 335 100, 320 175
+                       C 300 165, 290 190, 270 180 C 250 192, 235 172, 215 185
+                       C 195 175, 180 192, 160 180 C 140 190, 125 170, 110 182 C 100 172, 92 180, 85 175 Z"
+                    fill="url(#bellG)" />
+              <path d="M120 140 C 130 80, 190 50, 240 60" fill="none" stroke="#ffd2c4" stroke-opacity=".45" stroke-width="2" />
+              <path d="M150 150 C 165 110, 200 95, 250 100" fill="none" stroke="#ffd2c4" stroke-opacity=".25" stroke-width="1.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="side-top reveal">
+          <span style="color:var(--muted)">Enfoque</span>
+          <span class="red">BRANDING</span>
+          <span>DIRECCIÓN DE ARTE</span>
+          <span class="red">MOTION</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="reveal">
+            <span class="badge glass"><span class="dot"></span>Agencia impulsada por IA</span>
+            <h1>
+              Tu equipo<br />de IA bajo<br />demanda
+              <span class="tag">De la idea al lanzamiento</span>
+            </h1>
+            <p class="hero-sub">Del descubrimiento al despliegue: nos integramos a tu stack para prototipar, validar y lanzar experiencias de IA que tus usuarios realmente disfrutan.</p>
+            <div class="hero-ctas">
+              <a href="#" class="btn">Ver servicios</a>
+              <a href="#contacto" class="btn btn-red">Ver planes y precios</a>
+            </div>
+
+            <div class="stats">
+              <div class="stat glass">
+                <small>Usuarios felices</small>
+                <div class="num">3M+ <div class="avatars"><i></i><i></i><i></i></div></div>
+              </div>
+              <div class="stat glass">
+                <small>Mejora de ROI</small>
+                <div class="num">95% <span>Promedio en el primer trimestre</span></div>
+              </div>
+              <div class="stat glass">
+                <small>Retención de clientes</small>
+                <div class="num">88% <span>Clientes que repiten con nosotros</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div></div>
+
+          <aside class="side reveal">
+            <div class="proj glass">
+              <div class="proj-head"><span>Cloudy</span><span>01/04</span></div>
+              <div class="mini-jelly">
+                <svg width="90" height="110" viewBox="0 0 400 600"><use href="#none" /></svg>
+              </div>
+              <div class="big">230+</div>
+              <p>Proyectos lanzados con éxito en todo el mundo</p>
+            </div>
+            <div class="partners glass">
+              <div class="big">400+</div>
+              <p>Socios de confianza</p>
+              <div class="logos">
+                <span>Orbit</span><span>Lumen</span><span>Kinto</span>
+                <span>Vexa</span><span>Polar</span><span>Mirra</span>
+              </div>
+              <a href="#contacto" class="btn btn-red">Agenda una llamada</a>
+            </div>
+          </aside>
+        </div>
+
+        <div class="socials">
+          <a href="#" class="glass" aria-label="Facebook">f</a>
+          <small>REDES<br />SOCIALES</small>
+          <a href="#" class="glass" aria-label="Instagram">◎</a>
+          <a href="#" class="glass" aria-label="X">𝕏</a>
+        </div>
+
+        <a href="#" class="about-pill glass">Sobre nosotros</a>
+
+        <p class="statement reveal">
+          <span class="red">Diseñamos</span> y desplegamos <span class="red">soluciones de IA</span>
+          con las personas en el centro, asegurando que cada <span class="red">sistema mejore</span>
+          experiencias reales.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap bottom" id="contacto">
+      <div class="studio glass reveal">
+        <span class="avail glass"><span class="red">✦</span> Disponibles para proyectos en todo el mundo</span>
+        <h3>Con base en <span class="red">Ciudad de México</span></h3>
+        <a href="#" class="btn">Iniciar un proyecto</a>
+        <div class="studio-img"></div>
+      </div>
+
+      <div class="right-col">
+        <div class="trust reveal">
+          <p>Con la confianza de más de 120 clientes en 4 industrias. Llevamos la IA de la idea a producción en 8–10 semanas.</p>
+          <div class="trust-row">
+            <div class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+            <div class="huge">120+</div>
+          </div>
+        </div>
+        <div class="testi reveal">
+          <div class="portrait" aria-hidden="true"></div>
+          <div>
+            <div class="quote-mark">“</div>
+            <blockquote>La IA se siente obvia, porque el trabajo duro queda oculto.</blockquote>
+            <cite><b>Nombre Apellido</b> &nbsp;|&nbsp; Líder de diseño</cite>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span>© 2026 Cloudy</span><span>Landing de muestra</span></div>
+  </footer>
+
+  <script>
+    // Copia la medusa grande dentro de la tarjeta pequeña
+    const big = document.querySelector('.jelly');
+    const mini = document.querySelector('.mini-jelly svg');
+    mini.innerHTML = big.innerHTML.replace(/id="(\w+)"/g, 'id="m$1"').replace(/url\(#(\w+)\)/g, 'url(#m$1)');
+
+    // Animación de entrada al hacer scroll
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
